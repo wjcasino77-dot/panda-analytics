@@ -1,0 +1,1515 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>推送管理后台</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0a0a0f;color:#e0e0e0;min-height:100vh}
+
+/* Layout */
+.app{max-width:1200px;margin:0 auto;padding:20px 24px 40px}
+header{display:flex;align-items:center;justify-content:space-between;padding:16px 0;border-bottom:1px solid #222;margin-bottom:24px;flex-wrap:wrap;gap:10px}
+.logo{font-size:20px;font-weight:800;background:linear-gradient(135deg,#fbbf24,#f59e0b);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.logo-sub{font-size:11px;color:#555;margin-top:1px}
+.header-right{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.user-badge{display:flex;align-items:center;gap:8px;font-size:12px;color:#888}
+.user-badge .role{color:#fbbf24;font-weight:600}
+.user-badge .plat{color:#60a5fa;font-size:11px}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border:none;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;font-family:inherit}
+.btn-primary{background:#2563eb;color:#fff}
+.btn-primary:hover{background:#1d4ed8}
+.btn-gold{background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;font-weight:700}
+.btn-gold:hover{filter:brightness(1.1)}
+.btn-danger{background:#dc2626;color:#fff}
+.btn-danger:hover{background:#b91c1c}
+.btn-success{background:#059669;color:#fff}
+.btn-success:hover{background:#047857}
+.btn-outline{background:transparent;border:1px solid #333;color:#999}
+.btn-outline:hover{border-color:#fbbf24;color:#fbbf24}
+.btn-sm{padding:6px 14px;font-size:12px}
+.btn-xs{padding:4px 10px;font-size:11px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-link{background:none;border:none;color:#666;cursor:pointer;font-size:12px;padding:4px}
+.btn-link:hover{color:#fbbf24}
+
+/* Cards */
+.card{background:#14141e;border:1px solid #222;border-radius:10px;overflow:hidden;transition:border-color .2s;margin-bottom:14px}
+.card:hover{border-color:#333}
+.card-hd{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;cursor:pointer;user-select:none}
+.card-hd:hover{background:rgba(255,255,255,.01)}
+.card-info{flex:1;min-width:0}
+.card-name{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-meta{font-size:11px;color:#666;margin-top:2px}
+.card-badges{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.card-tag{font-size:10px;padding:3px 10px;border-radius:20px;font-weight:600;background:#1e1e30;color:#888}
+.card-arrow{color:#555;transition:transform .2s;font-size:10px}
+.card-arrow.open{transform:rotate(180deg)}
+.card-body{padding:0 18px 18px;border-top:1px solid #222;display:none}
+.card-body.open{display:block;padding-top:14px}
+
+/* Toggle */
+.toggle{position:relative;width:36px;height:20px;background:#333;border-radius:10px;cursor:pointer;transition:background .2s;flex-shrink:0}
+.toggle.on{background:#22c55e}
+.toggle::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#e0e0e0;transition:transform .2s}
+.toggle.on::after{transform:translateX(16px)}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.stat-box{background:#14141e;border:1px solid #222;border-radius:8px;padding:14px 16px}
+.stat-box .lbl{font-size:11px;color:#666;font-weight:600}
+.stat-box .val{font-size:24px;font-weight:700;margin-top:2px;color:#f0f0f0}
+.stat-box .sub{font-size:11px;color:#555;margin-top:1px}
+
+/* Platform bar */
+.platform-bar{display:flex;align-items:center;gap:10px;margin-bottom:16px;padding:12px 16px;background:#14141e;border:1px solid #222;border-radius:8px;flex-wrap:wrap}
+.platform-bar label{font-size:12px;color:#666;font-weight:600}
+.platform-bar select{background:#0a0a0f;border:1px solid #333;border-radius:5px;color:#e0e0e0;padding:6px 10px;font-size:12px;outline:none;cursor:pointer}
+.platform-bar select:focus{border-color:#fbbf24}
+.platform-tag{font-size:11px;padding:3px 10px;border-radius:12px;background:rgba(245,158,11,.1);color:#fbbf24}
+
+/* Toolbar */
+.toolbar{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.search-box{display:flex;align-items:center;gap:6px;background:#14141e;border:1px solid #333;border-radius:6px;padding:0 12px;flex:1;min-width:180px;max-width:300px}
+.search-box:focus-within{border-color:#fbbf24}
+.search-box input{background:transparent;border:none;color:#e0e0e0;padding:8px 0;font-size:13px;outline:none;width:100%;font-family:inherit}
+.search-box svg{flex-shrink:0}
+
+/* Groups */
+.copy-group{background:#0d0d18;border:1px solid #2a2a3a;border-left:3px solid #fbbf2440;border-radius:8px;padding:16px;margin-bottom:12px;transition:border-color .2s}
+.copy-group:last-child{margin-bottom:0}
+.copy-group:hover{border-color:#3a3a50;border-left-color:#fbbf2460}
+.group-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px}
+.group-label{font-size:11px;color:#888;font-weight:600;display:flex;align-items:center;gap:4px}
+.group-next{font-size:10px;color:#fbbf24;padding:2px 10px;border-radius:20px;background:rgba(245,158,11,.12);font-weight:600}
+.copy-group textarea{width:100%;min-height:90px;background:#0a0a14;border:1px solid #2a2a3a;border-radius:6px;color:#e0e0e0;padding:12px;font-size:13px;font-family:'Courier New',monospace;line-height:1.6;resize:vertical;outline:none;transition:border-color .2s}
+.copy-group textarea:focus{border-color:#fbbf24;box-shadow:0 0 0 2px rgba(251,191,36,.08)}
+.copy-group textarea::placeholder{color:#444}
+.copy-group .g-actions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;align-items:center}
+.copy-group .g-type-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #1a1a2a}
+.copy-group .g-type-row label{font-size:11px;color:#666;font-weight:600}
+.copy-group .g-type-row select{background:#0a0a14;border:1px solid #2a2a3a;border-radius:4px;color:#ccc;padding:4px 10px;font-size:12px;outline:none;cursor:pointer}
+.copy-group .g-type-row select:focus{border-color:#fbbf24}
+.copy-group .preview{margin-top:10px;padding-top:10px;border-top:1px solid #1a1a2a}
+.copy-group .preview img{max-height:120px;border-radius:6px;border:1px solid #2a2a3a;max-width:100%}
+.card-ft{padding-top:12px;margin-top:12px;border-top:1px solid #2a2a3a;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* Settings */
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:800px}
+.settings-card{background:#14141e;border:1px solid #222;border-radius:10px;padding:20px}
+.settings-card h3{font-size:14px;font-weight:700;color:#fbbf24;margin-bottom:14px}
+.field{margin-bottom:12px}
+.field:last-child{margin-bottom:0}
+.field label{font-size:12px;color:#888;display:block;margin-bottom:4px;font-weight:600}
+.field input,.field select,.field textarea{width:100%;background:#0a0a0f;border:1px solid #333;border-radius:6px;color:#e0e0e0;padding:9px 12px;font-size:13px;outline:none;font-family:inherit}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#fbbf24}
+.field textarea{min-height:70px;resize:vertical}
+.field .hint{font-size:11px;color:#555;margin-top:3px}
+
+/* Modal */
+.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);z-index:200;display:none;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:#1a1a26;border-radius:12px;width:500px;max-height:85vh;overflow-y:auto;border:1px solid #333;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.modal-hd{display:flex;align-items:center;justify-content:space-between;padding:20px 24px 14px;border-bottom:1px solid #222}
+.modal-hd h2{font-size:17px;color:#fbbf24}
+.modal-close{background:none;border:none;color:#666;font-size:18px;cursor:pointer;padding:0 4px}
+.modal-close:hover{color:#fff}
+.modal-bd{padding:20px 24px}
+.modal-ft{padding:14px 24px 20px;border-top:1px solid #222;display:flex;gap:10px;justify-content:flex-end}
+
+/* User management */
+.user-list{background:#14141e;border:1px solid #222;border-radius:8px}
+.user-row{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid #222;font-size:13px}
+.user-row:last-child{border-bottom:none}
+.user-row .un{color:#e0e0e0;font-weight:600}
+.user-row .ur{color:#888;font-size:11px}
+.user-row .up{color:#fbbf24;font-size:11px}
+.add-user-section{border-top:1px solid #222;padding:16px;display:none}
+
+/* Login */
+.login-page{display:flex;min-height:100vh;align-items:center;justify-content:center}
+.login-box{background:#14141e;border-radius:12px;padding:40px;width:380px;border:1px solid #222}
+.login-box h1{text-align:center;font-size:22px;font-weight:800;background:linear-gradient(135deg,#fbbf24,#f59e0b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:4px}
+.login-box .sub{text-align:center;font-size:13px;color:#666;margin-bottom:28px}
+.login-box .field input{padding:11px 14px;font-size:14px}
+.login-box .btn-gold{width:100%;padding:12px;font-size:15px;justify-content:center;margin-top:8px}
+.login-error{font-size:13px;color:#ef4444;text-align:center;margin-top:14px;display:none}
+
+/* Tabs */
+.tabs{display:flex;gap:0;border-bottom:1px solid #222;margin-bottom:20px}
+.tab{padding:10px 22px;cursor:pointer;border-bottom:2px solid transparent;color:#666;font-size:13px;font-weight:600;transition:all .15s}
+.tab.active{color:#fbbf24;border-bottom-color:#fbbf24}
+.tab:hover{color:#aaa}
+
+/* Toast */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1a1a26;border:1px solid #333;padding:10px 24px;border-radius:8px;font-size:13px;z-index:300;display:none;box-shadow:0 8px 32px rgba(0,0,0,.5)}
+.toast.show{display:block}
+.toast.success{border-color:#22c55e;color:#22c55e}
+.toast.error{border-color:#ef4444;color:#ef4444}
+
+/* Loading */
+.loading{display:none;align-items:center;justify-content:center;gap:8px;color:#666;font-size:13px;padding:40px}
+.loading.show{display:flex}
+.spinner{width:16px;height:16px;border:2px solid #333;border-top-color:#fbbf24;border-radius:50%;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Empty */
+.empty-state{text-align:center;padding:60px 20px;color:#555}
+.empty-state .icon{font-size:36px;margin-bottom:8px;opacity:.4}
+.empty-state h3{font-size:15px;color:#888;margin-bottom:4px}
+.empty-state p{font-size:13px}
+
+/* Poster tabs */
+.pm-tab{display:inline-block;padding:4px 12px;font-size:11px;border:1px solid #333;border-radius:12px;cursor:pointer;color:#888;transition:all.15s;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pm-tab:hover{border-color:#666;color:#e0e0e0}
+.pm-tab.pm-active{background:rgba(245,158,11,.15);border-color:#fbbf24;color:#fbbf24}
+
+@media(max-width:768px){.settings-grid{grid-template-columns:1fr}.app{padding:12px}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<!-- Login -->
+<div class="login-page" id="loginPage">
+  <div class="login-box">
+    <h1>推送管理后台</h1>
+    <div class="sub">请登录以继续</div>
+    <div class="field">
+      <label>用户名</label>
+      <input id="loginUser" placeholder="输入用户名" autofocus>
+    </div>
+    <div class="field">
+      <label>密码</label>
+      <input id="loginPass" type="password" placeholder="输入密码" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="btn btn-gold" onclick="doLogin()">登录</button>
+    <div class="login-error" id="loginError"></div>
+  </div>
+</div>
+
+<!-- Main -->
+<div class="app" id="adminPanel" style="display:none">
+  <header>
+    <div>
+      <div class="logo">推送管理后台</div>
+      <div class="logo-sub">Push Notification Admin</div>
+    </div>
+    <div class="header-right">
+      <span class="user-badge">
+        <span id="userName"></span>
+        <span class="role" id="userRole"></span>
+        <span class="plat" id="userPlatform"></span>
+      </span>
+      <button class="btn-link" onclick="logout()">退出</button>
+      <button class="btn btn-gold btn-sm" onclick="openCreateModal()" id="createActivityBtn">+ 新建活动</button>
+      <button class="btn btn-primary btn-sm" onclick="triggerPush()" id="pushBtn">📤 顺序推送</button>
+    </div>
+  </header>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <div class="tab active" data-tab="activities" onclick="switchTab('activities')">📋 活动管理</div>
+    <div class="tab" data-tab="system" id="systemTab" onclick="switchTab('system')" style="display:none">⚙️ 系统管理</div>
+  </div>
+
+  <!-- ===== TAB: Activities ===== -->
+  <div id="tab-activities">
+    <!-- Platform bar (super_admin) -->
+    <div class="platform-bar" id="platformBar" style="display:none">
+      <label>🌐 平台</label>
+      <select id="platformSelect" onchange="switchPlatform(this.value)"></select>
+      <span class="platform-tag" id="platformTag">全部</span>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats">
+      <div class="stat-box"><div class="lbl">活动总数</div><div class="val" id="statTotal">0</div></div>
+      <div class="stat-box"><div class="lbl">已启用</div><div class="val" id="statEnabled">0</div></div>
+      <div class="stat-box"><div class="lbl">文案组数</div><div class="val" id="statGroups">0</div></div>
+      <div class="stat-box"><div class="lbl">上次推送</div><div class="val" style="font-size:15px" id="statLast">-</div><div class="sub" id="statLastSub"></div></div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="search-box">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="searchInput" placeholder="搜索活动..." oninput="filterActivities()">
+      </div>
+      <select class="field" style="width:auto;padding:7px 10px;margin:0" id="typeFilter" onchange="filterActivities()">
+        <option value="">全部类型</option>
+      </select>
+    </div>
+
+    <div class="loading" id="activitiesLoading"><div class="spinner"></div> 加载中...</div>
+    <div class="empty-state" id="emptyState" style="display:none"><div class="icon">📭</div><h3>暂无活动</h3><p>点击右上角「新建活动」添加推送内容</p></div>
+    <div id="activityList"></div>
+  </div>
+
+  <!-- ===== TAB: System (合并设置/站点/用户) ===== -->
+  <div id="tab-system" style="display:none">
+    <div class="settings-grid">
+      <!-- 推送定时 -->
+      <div class="settings-card" id="scheduleSection" style="grid-column:1/-1">
+        <h3>⏰ 推送定时</h3>
+        <div style="font-size:12px;color:#888;margin-bottom:12px">
+          💡 可针对不同活动类型设置不同的推送时间。未单独设置的类型使用「全部类型」的默认时间
+        </div>
+        <div id="scheduleEntries">
+          <div class="field" style="margin-bottom:8px">
+            <label>全部类型（默认）</label>
+            <select class="schedule-select" data-type="__all__" style="font-family:monospace">
+              <option value="">不推送</option>
+              <option value="0 * * * *">每小时</option>
+              <option value="0 */2 * * *" selected>每 2 小时</option>
+              <option value="0 */3 * * *">每 3 小时</option>
+              <option value="0 */6 * * *">每 6 小时</option>
+              <option value="0 */12 * * *">每 12 小时</option>
+              <option value="0 9 * * *">每天</option>
+              <option value="0 9 */2 * *">每 2 天</option>
+              <option value="0 9 */3 * *">每 3 天</option>
+              <option value="0 9 * * 1">每周一</option>
+              <option value="0 9 1 * *">每月一号</option>
+            </select>
+          </div>
+          <div id="perTypeSchedules"></div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="saveSchedule()">保存</button>
+        <span id="scheduleStatus" style="font-size:12px;color:#666;margin-left:10px"></span>
+      </div>
+      <!-- 推送状态 -->
+      <div class="settings-card" id="pushStatusSection">
+        <h3>📊 推送状态</h3>
+        <div style="font-size:13px;color:#888;line-height:2">
+          <div>状态: <strong id="pushStatus" style="color:#e0e0e0">-</strong></div>
+          <div>上次推送: <strong id="lastPush" style="color:#e0e0e0">-</strong></div>
+          <div>数量: <strong id="pushCount" style="color:#e0e0e0">-</strong></div>
+          <div>定时: <strong id="scheduleLabel" style="color:#e0e0e0">-</strong></div>
+          <div style="margin-top:6px;padding-top:6px;border-top:1px solid #1a1a26">下次推送: <strong id="nextPushName" style="color:#fbbf24">-</strong></div>
+        </div>
+	      </div>
+      <!-- AI 文案生成 -->
+      <div class="settings-card" id="aiConfigSection">
+        <h3>🤖 AI 文案生成</h3>
+        <div class="field">
+          <label>API Key</label>
+          <input id="aiApiKey" type="password" placeholder="输入 API Key">
+        </div>
+        <div class="field">
+          <label>AI 服务商</label>
+          <select id="aiProvider" onchange="onProviderChange()">
+            <option value="openai">OpenAI</option>
+            <option value="deepseek">DeepSeek（推荐，便宜）</option>
+            <option value="groq">Groq（免费，快）</option>
+            <option value="kimi">Kimi（moonshot）</option>
+            <option value="claude">Claude</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>API 地址（选填，默认使用官方地址）</label>
+          <input id="aiBaseUrl" placeholder="例: https://api.deepseek.com/v1">
+        </div>
+        <div class="hint" style="font-size:11px;color:#555;margin-bottom:10px">
+          💡 <a href="https://console.groq.com" target="_blank" style="color:#60a5fa">Groq</a> 注册免费，无需绑卡 &nbsp;|&nbsp; <a href="https://platform.deepseek.com" target="_blank" style="color:#60a5fa">DeepSeek</a> 注册送额度
+        </div>
+        <button class="btn btn-success btn-sm" onclick="saveAiConfig()">保存</button>
+        <span id="aiStatus" style="font-size:12px;color:#666;margin-left:10px"></span>
+      </div>
+      <!-- 推送频道 -->
+      <div class="settings-card" id="channelsSection" style="grid-column:1/-1">
+        <h3>📢 Telegram 推送频道</h3>
+        <div style="font-size:12px;color:#888;margin-bottom:12px;line-height:1.8">
+          <div>默认频道: <code id="defaultChatId" style="color:#fbbf24">-</code> <span style="color:#555">（来自 .env）</span></div>
+          <div>添加自定义频道后，推送将群发到所有启用的频道</div>
+        </div>
+        <div id="channelList" style="margin-bottom:12px">
+          <div style="padding:10px 14px;background:#0a0a0f;border:1px solid #222;border-radius:6px;text-align:center;color:#555;font-size:13px" id="channelEmpty">暂无自定义频道</div>
+        </div>
+        <div id="discoveredChannels" style="display:none;margin-bottom:10px">
+          <div style="font-size:11px;color:#22c55e;margin-bottom:6px">✅ 发现以下频道，点击添加：</div>
+          <div id="discoveredList"></div>
+        </div>
+        <div id="channelForm" style="display:none">
+          <div style="display:flex;gap:8px;margin-bottom:8px">
+            <input id="newChannelId" placeholder="Chat ID 或 @username" style="flex:1;background:#0a0a0f;border:1px solid #333;border-radius:6px;color:#e0e0e0;padding:8px 12px;font-size:13px;outline:none">
+            <input id="newChannelName" placeholder="频道名称 (选填)" style="flex:1;background:#0a0a0f;border:1px solid #333;border-radius:6px;color:#e0e0e0;padding:8px 12px;font-size:13px;outline:none">
+            <select id="newChannelPlatform" style="flex:0.5;background:#0a0a0f;border:1px solid #333;border-radius:6px;color:#e0e0e0;padding:8px 12px;font-size:13px;outline:none;cursor:pointer">
+              <option value="">全部站点</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-success btn-xs" onclick="addChannel()">添加</button>
+            <button class="btn btn-outline btn-xs" onclick="hideChannelForm()">取消</button>
+            <span id="channelStatus" style="font-size:12px;color:#666;margin-left:8px;align-self:center"></span>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="btn btn-outline btn-xs" id="showChannelFormBtn" onclick="showChannelForm()">+ 添加频道</button>
+          <button class="btn btn-outline btn-xs" onclick="discoverChannels()">🔍 发现频道</button>
+          <span style="flex:1"></span>
+          <div style="display:flex;gap:4px;align-items:center">
+            <input id="resolveChatInput" placeholder="频道 @username" style="width:140px;background:#0a0a0f;border:1px solid #333;border-radius:4px;color:#e0e0e0;padding:4px 8px;font-size:12px;outline:none" onkeydown="if(event.key==='Enter')resolveChat()">
+            <button class="btn btn-primary btn-xs" onclick="resolveChat()">🔎 查找</button>
+          </div>
+        </div>
+        <div class="hint" style="margin-top:8px;font-size:11px">
+          💡 先把机器人拉进频道/群组，再点「发现频道」自动获取<br>
+          💡 如果没发现，在频道里任意发一条消息再试，或通过 @用户名 直接查找
+        </div>
+      </div>
+    </div>
+
+    <!-- 链接池管理 -->
+    <div class="settings-card" id="linksSection" style="grid-column:1/-1">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <h3 style="margin:0">🔗 链接池</h3>
+      </div>
+      <div style="font-size:12px;color:#888;margin-bottom:12px">
+        💡 推送时自动从链接池选取一条链接追加到文案末尾，支持多条链接轮询
+      </div>
+      <div id="linkPoolList" style="margin-bottom:10px"></div>
+      <div style="display:flex;gap:8px">
+        <input id="newLinkUrl" placeholder="输入链接 URL" style="flex:2;background:#0a0a0f;border:1px solid #333;border-radius:6px;color:#e0e0e0;padding:8px 12px;font-size:13px;outline:none" onkeydown="if(event.key==='Enter')addLink()">
+        <button class="btn btn-success btn-xs" onclick="addLink()">添加</button>
+      </div>
+      <span id="linkStatus" style="font-size:12px;color:#666;margin-top:6px;display:block"></span>
+    </div>
+
+    <div id="typesSection">
+    <!-- 活动类型管理 -->
+    <div style="margin-top:24px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center">
+      <div><span style="font-size:15px;font-weight:600">🏷️ 活动类型管理</span><span style="font-size:12px;color:#666;margin-left:8px">自定义活动类型，每个文案组可独立设置</span></div>
+      <button class="btn btn-gold btn-sm" onclick="showAddTypeForm()" id="addTypeBtn">+ 添加类型</button>
+    </div>
+    <div class="loading" id="typesLoading"><div class="spinner"></div> 加载中...</div>
+    <div id="typeList"></div>
+    <div class="settings-card" id="addTypeCard" style="display:none;margin-top:14px">
+      <h3 style="margin-bottom:14px">添加类型</h3>
+      <div class="field"><label>类型名称</label><input id="ntName" placeholder="例: DepositBonus" style="font-family:monospace"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px">
+        <button class="btn btn-outline btn-sm" onclick="hideAddTypeForm()">取消</button>
+        <button class="btn btn-success btn-sm" onclick="createType()">添加</button>
+      </div>
+    </div>
+    </div>
+
+    <div id="sitesSection">
+    <!-- 站点管理 -->
+    <div style="margin-top:24px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center">
+      <div><span style="font-size:15px;font-weight:600">🌐 站点管理</span><span style="font-size:12px;color:#666;margin-left:8px">编辑站点名称和备注</span></div>
+      <button class="btn btn-gold btn-sm" onclick="showAddSiteForm()" id="addSiteBtn">+ 添加站点</button>
+    </div>
+    <div class="platform-bar" style="font-size:12px;color:#888;margin-bottom:4px;padding:8px 16px">
+      💡 站点标识用于后台数据隔离，显示名称和备注仅用于管理识别
+    </div>
+    <div class="loading" id="sitesLoading"><div class="spinner"></div> 加载中...</div>
+    <div id="siteList"></div>
+    <div class="settings-card" id="addSiteCard" style="display:none;margin-top:14px">
+      <h3 style="margin-bottom:14px">添加站点</h3>
+      <div class="field"><label>站点标识</label><input id="nsKey" placeholder="例: site-brasil"></div>
+      <div class="field"><label>显示名称</label><input id="nsName" placeholder="例: 巴西站点"></div>
+      <div class="field"><label>备注</label><textarea id="nsRemark" placeholder="备注信息（选填）"></textarea></div>
+      <div style="border-top:1px solid #222;margin:12px 0 8px;padding-top:12px">
+        <div style="font-size:12px;color:#fbbf24;font-weight:600;margin-bottom:8px">自动创建管理员账号</div>
+        <div class="field"><label>管理员用户名</label><input id="nsUser" placeholder="默认: 站点标识"></div>
+        <div class="field"><label>管理员密码</label><input id="nsPass" type="password" placeholder="默认: 123456"></div>
+      </div>
+      <div style="border-top:1px solid #222;margin:12px 0 8px;padding-top:12px">
+        <div style="font-size:12px;color:#fbbf24;font-weight:600;margin-bottom:8px">Telegram 机器人（选填）</div>
+        <div class="field"><label>Bot Token</label><input id="nsBotToken" type="password" placeholder="留空则使用默认机器人"></div>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px">
+        <button class="btn btn-outline btn-sm" onclick="hideAddSiteForm()">取消</button>
+        <button class="btn btn-success btn-sm" onclick="createSite()">添加</button>
+      </div>
+    </div>
+
+    <div id="usersSection">
+    <!-- 用户管理 -->
+    <div style="margin-top:24px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center">
+      <div><span style="font-size:15px;font-weight:600">👥 用户管理</span><span style="font-size:12px;color:#666;margin-left:8px">管理后台登录账号和站点权限</span></div>
+      <button class="btn btn-gold btn-sm" onclick="showAddUserForm()" id="addUserBtn">+ 添加用户</button>
+    </div>
+    <div class="loading" id="usersLoading"><div class="spinner"></div> 加载中...</div>
+    <div id="userList"></div>
+    <div class="settings-card" id="addUserCard" style="display:none;margin-top:14px">
+      <h3 style="margin-bottom:14px">添加用户</h3>
+      <div class="field"><label>用户名</label><input id="nuName" placeholder="新用户名"></div>
+      <div class="field"><label>密码</label><input id="nuPass" type="password" placeholder="密码"></div>
+      <div class="field">
+        <label>角色</label>
+        <select id="nuRole"><option value="admin">管理员</option><option value="super_admin">超级管理员</option></select>
+      </div>
+      <div class="field"><label>绑定站点（逗号分隔）</label><input id="nuPlatform" placeholder="例: site-brasil, site-thailand"></div>
+      <div class="field" id="nuPermField">
+        <label>权限设置</label>
+        <div id="nuPerms" style="margin-top:6px"></div>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px">
+        <button class="btn btn-outline btn-sm" onclick="hideAddUserForm()">取消</button>
+        <button class="btn btn-success btn-sm" onclick="createUser()">添加</button>
+      </div>
+    </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Create Modal -->
+<div class="modal-overlay" id="createModal">
+  <div class="modal">
+    <div class="modal-hd"><h2>新建活动</h2><button class="modal-close" onclick="closeCreateModal()">✕</button></div>
+    <div class="modal-bd">
+      <div class="field"><label>活动名称</label><input id="newName" placeholder="例: Bônus de Recarga"></div>
+      <div class="field">
+        <label>活动类型</label>
+        <select id="newType"></select>
+      </div>
+      <div class="field"><label>初始文案（选填）</label><textarea id="newCopy" placeholder="输入推送文案，后续可添加多组"></textarea></div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-outline btn-sm" onclick="closeCreateModal()">取消</button>
+      <button class="btn btn-success btn-sm" onclick="createActivity()">创建</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit User Modal -->
+<div class="modal-overlay" id="editUserModal">
+  <div class="modal" style="width:460px">
+    <div class="modal-hd"><h2>编辑用户</h2><button class="modal-close" onclick="closeEditUser()">✕</button></div>
+    <div class="modal-bd" id="editUserBody">
+      <div class="field"><label>用户名</label><input id="euName" placeholder="用户名"></div>
+      <div class="field"><label>新密码（留空不修改）</label><input id="euPass" type="password" placeholder="留空则不修改密码"></div>
+      <div class="field">
+        <label>角色</label>
+        <select id="euRole"><option value="admin">管理员</option><option value="super_admin">超级管理员</option></select>
+      </div>
+      <div class="field">
+        <label>绑定站点（一行一个）</label>
+        <div style="font-size:11px;color:#555;margin-bottom:6px">勾选此用户有权管理的站点</div>
+        <div id="euPlatforms"></div>
+      </div>
+      <div class="field" id="euPermField">
+        <label>权限设置</label>
+        <div id="editUserPerms" style="margin-top:6px"></div>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-outline btn-sm" onclick="closeEditUser()">取消</button>
+      <button class="btn btn-success btn-sm" onclick="saveEditUser()">保存</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="imgUpload" accept="image/*" style="display:none">
+
+<!-- AI Prompt Modal -->
+<div class="modal-overlay" id="aiPromptModal">
+  <div class="modal" style="width:460px">
+    <div class="modal-hd"><h2>🤖 AI 生成文案</h2><button class="modal-close" onclick="document.getElementById('aiPromptModal').classList.remove('open')">✕</button></div>
+    <div class="modal-bd">
+      <div class="field">
+        <label>自定义提示词（选填）</label>
+        <textarea id="aiPromptText" placeholder="例: 用巴西葡语写一条限时优惠推送，强调紧迫感，包含 emoji，60字以内" style="min-height:100px"></textarea>
+        <div class="hint">留空则使用默认提示词。支持葡萄牙语、英语、中文。</div>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-outline btn-sm" onclick="document.getElementById('aiPromptModal').classList.remove('open')">取消</button>
+      <button class="btn btn-success btn-sm" onclick="doAiGen()">✨ 生成</button>
+    </div>
+  </div>
+</div>
+
+<!-- Poster Preview Modal -->
+<div class="modal-overlay" id="posterModal">
+  <div class="modal" style="width:860px;max-height:90vh">
+    <div class="modal-hd">
+      <h2>🖼️ 海报预览</h2>
+      <div style="font-size:12px;color:#666;flex:1;margin-left:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis" id="posterModalName"></div>
+      <button class="modal-close" onclick="closePosterModal()">✕</button>
+    </div>
+    <div class="modal-bd" style="text-align:center">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;justify-content:center" id="posterModalActs"></div>
+      <div class="loading" id="posterModalLoading" style="padding:80px 0"><div class="spinner"></div> 生成海报中...</div>
+      <img id="posterModalImg" style="max-width:100%;border-radius:8px;border:1px solid #333;display:none">
+      <div id="posterModalCopy" style="display:none;margin-top:14px;padding:16px;background:#0a0a14;border:1px solid #2a2a3a;border-radius:8px;font-size:13px;color:#bbb;text-align:left;white-space:pre-wrap;word-break:break-word;max-height:240px;overflow-y:auto;font-family:'Courier New',monospace;line-height:1.6"></div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-outline btn-sm" onclick="closePosterModal()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== Auth =====
+const TK = 'panda_admin_token', UK = 'panda_admin_user';
+function gt() { return localStorage.getItem(TK); }
+function gu() { try{return JSON.parse(localStorage.getItem(UK)||'{}')}catch(e){return{}} }
+function sa(t, u) { localStorage.setItem(TK,t); localStorage.setItem(UK,JSON.stringify(u)); }
+function ca() { localStorage.removeItem(TK); localStorage.removeItem(UK); }
+
+async function api(path, opts) {
+  const token = gt(); const h = Object.assign({}, opts?.headers||{});
+  if (token && !opts?.noAuth) h['Authorization'] = 'Bearer '+token;
+  const o = Object.assign({}, opts, {headers:h});
+  if (o.body && typeof o.body==='object' && !(o.body instanceof FormData)) {
+    h['Content-Type'] = 'application/json'; o.body = JSON.stringify(o.body);
+  }
+  const r = await fetch(path, o);
+  if (r.status===401 && !opts?.noAuth) { ca(); showLogin(); throw new Error('登录过期'); }
+  return r;
+}
+async function aj(path, opts) {
+  const r = await api(path, opts); const d = await r.json();
+  if (!d.success && r.status>=400) throw new Error(d.error||'请求失败');
+  return d;
+}
+
+// ===== Login =====
+function showLogin() { document.getElementById('loginPage').style.display='flex'; document.getElementById('adminPanel').style.display='none'; }
+function showAdmin() { document.getElementById('loginPage').style.display='none'; document.getElementById('adminPanel').style.display='block'; }
+
+function checkAuth() {
+  const t = gt(); if (!t) { showLogin(); return; }
+  const u = gu();
+  document.getElementById('userName').textContent = u.username||'';
+  document.getElementById('userRole').textContent = u.role==='super_admin'?'超级管理员':'管理员';
+  if (u.platforms?.length) document.getElementById('userPlatform').textContent = u.platforms.join(', ');
+  if (hasPerm('schedule:view')||hasPerm('channel:view')||hasPerm('link:view')||hasPerm('site:view')||hasPerm('user:view')||hasPerm('ai:configure')||hasPerm('type:view')) { document.getElementById('systemTab').style.display=''; }
+  showAdmin(); initApp();
+}
+
+async function doLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  const e = document.getElementById('loginError');
+  if (!u||!p) { e.textContent='请输入用户名和密码'; e.style.display='block'; return; }
+  try {
+    const d = await aj('/admin/login', { method:'POST', noAuth:true, body:{username:u,password:p} });
+    sa(d.token, d.user); e.style.display='none'; document.getElementById('loginPass').value=''; checkAuth();
+  } catch(err) { e.textContent=err.message; e.style.display='block'; }
+}
+function logout() { ca(); showLogin(); }
+
+// ===== Utils =====
+function esc(t) { if(!t)return''; return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function hasPerm(perm) { const u = gu(); if (u.role === 'super_admin') return true; return (u.permissions||[]).includes(perm); }
+function toast(msg, type) {
+  const el = document.getElementById('toast'); el.textContent=msg; el.className='toast show '+(type||'');
+  clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'),3000);
+}
+
+// ===== Permissions =====
+let _permMap = null;
+async function ensurePermMap() {
+  if (_permMap) return;
+  try { const d = await aj('/admin/permissions'); _permMap = d.groups; }
+  catch(e) { _permMap = []; }
+}
+function renderPermCheckboxes(containerId, selected, readOnly) {
+  ensurePermMap().then(() => {
+    const el = document.getElementById(containerId);
+    if (!_permMap || !_permMap.length) { el.innerHTML = '<div style="color:#666;font-size:12px">加载权限列表失败</div>'; return; }
+    const selectedArr = selected||[];
+    el.innerHTML = _permMap.map(g => '<div style="margin-bottom:10px">' +
+      '<div style="font-size:12px;font-weight:600;color:#fbbf24;margin-bottom:6px;padding-bottom:4px;border-bottom:1px solid #1a1a26">'+esc(g.label)+'</div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:6px">' +
+      g.permissions.map(p => {
+        const checked = selectedArr.includes(p.key) || readOnly ? 'checked' : '';
+        const disabled = readOnly ? 'disabled' : '';
+        return '<label style="display:flex;align-items:center;gap:4px;font-size:12px;color:#ccc;cursor:pointer;padding:4px 8px;background:#0a0a0f;border-radius:4px;border:1px solid #222">' +
+          '<input type="checkbox" name="perm" value="'+esc(p.key)+'" '+checked+' '+disabled+' style="accent-color:#fbbf24"> '+
+          esc(p.label)+'</label>';
+      }).join('') +
+      '</div></div>'
+    ).join('');
+  });
+}
+function getSelectedPerms(containerId) {
+  const sel = containerId ? document.getElementById(containerId) : document;
+  return Array.from((sel||document).querySelectorAll('input[name="perm"]:checked')).map(cb => cb.value);
+}
+
+// ===== Tab =====
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===name));
+  ['activities','system'].forEach(t=>document.getElementById('tab-'+t).style.display=t===name?'':'none');
+  if (name==='system') { loadTypes(); loadSites(); loadUsers(); loadSchedule(); loadStatus(); loadAiConfig(); loadChannels(); loadLinks(); }
+}
+
+// ===== Platform =====
+let curPlat = null;
+async function loadPlatforms() {
+  try {
+    const d = await aj('/admin/platforms'); const u = gu();
+    if (u.role==='super_admin') {
+      if (!curPlat && d.platforms?.length) curPlat = d.platforms[0];
+      const sel = document.getElementById('platformSelect');
+      sel.innerHTML = (d.platforms||[]).map(p=>'<option value="'+p+'" '+(curPlat===p?'selected':'')+'>'+p+'</option>').join('');
+      document.getElementById('platformBar').style.display='flex';
+      if (curPlat) document.getElementById('platformTag').textContent = curPlat;
+    }
+    if (u.role!=='super_admin' && u.platforms?.length) curPlat = u.platforms[0];
+  } catch(e) {}
+}
+function switchPlatform(v) { curPlat=v; document.getElementById('platformTag').textContent=curPlat; document.getElementById('platformSelect').value=v; loadActivities(); }
+
+// ===== Activities =====
+let allActs = [];
+async function loadActivities(keepOpenIdx) {
+  // 自动保存所有未保存的文案修改
+  await _savePendingGroups();
+  document.getElementById('activitiesLoading').classList.add('show');
+  document.getElementById('activityList').innerHTML='';
+  document.getElementById('emptyState').style.display='none';
+  const prevOpen = keepOpenIdx !== undefined ? keepOpenIdx : _openCardIdx;
+  try {
+    const url = curPlat?'/admin/activities?platform='+encodeURIComponent(curPlat):'/admin/activities';
+    const d = await aj(url); allActs = d.activities||[]; renderActs(allActs); updateStats(allActs);
+    // 重新展开之前打开的卡片
+    if (prevOpen !== undefined && prevOpen >= 0 && prevOpen < allActs.length) {
+      toggleCard(prevOpen);
+    }
+  } catch(e) { toast('加载失败: '+e.message,'error'); }
+  document.getElementById('activitiesLoading').classList.remove('show');
+  _openCardIdx = undefined;
+}
+let _openCardIdx;
+
+function renderActs(acts) {
+  // 重新渲染前先保存所有输入框的文案到内存，避免丢失
+  if (allActs && allActs.length) {
+    allActs.forEach((a, i) => {
+      (a.groups || []).forEach((g, gi) => {
+        const el = document.getElementById('gc' + i + '_' + gi);
+        if (el) g.copy = el.value;
+      });
+    });
+  }
+  const el = document.getElementById('activityList');
+  if (!acts.length) { document.getElementById('emptyState').style.display='block'; el.innerHTML=''; return; }
+  document.getElementById('emptyState').style.display='none';
+  el.innerHTML = acts.map((a,i)=>{
+    const gs = a.groups||[{copy:'',image:''}]; const pi = a.pushIndex||0;
+    return '<div class="card">'+
+      '<div class="card-hd" onclick="toggleCard('+i+')">'+
+        '<div class="card-info"><div class="card-name">'+esc(a.name)+'</div><div class="card-meta">'+(a.type||'Custom')+' · '+gs.length+'组文案</div></div>'+
+        '<div class="card-badges">'+
+          (hasPerm('activity:reorder')?'<button class="btn btn-outline btn-xs" onclick="event.stopPropagation();mvAct('+i+',-1)" '+(i===0?'disabled':'')+'>▲</button>':'')+
+          (hasPerm('activity:reorder')?'<button class="btn btn-outline btn-xs" onclick="event.stopPropagation();mvAct('+i+',1)" '+(i===acts.length-1?'disabled':'')+'>▼</button>':'')+
+          '<div class="toggle '+(a.enabled!==false?'on':'')+'" onclick="event.stopPropagation();togEn('+i+')"></div>'+
+          '<span class="card-tag">'+(a.type||'CUSTOM')+'</span>'+
+          '<span class="card-arrow" id="ca'+i+'">▼</span>'+
+        '</div>'+
+      '</div>'+
+      '<div class="card-body" id="cb'+i+'">'+
+        '<div class="field" style="margin-bottom:14px">'+
+          '<label>活动名称</label>'+
+          '<input value="'+esc(a.name)+'" onblur="svName('+i+',this.value)" style="font-weight:600">'+
+        '</div>'+
+        gs.map((g,gi)=>{
+          const nx = gi===(pi%gs.length);
+          return '<div class="copy-group">'+
+            '<div class="group-head"><span class="group-label">'+
+              (hasPerm('group:reorder')?'<button class="btn btn-outline btn-xs" onclick="mvGroup('+i+','+gi+',-1)" '+(gi===0?'disabled':'')+'>▲</button>':'')+
+              (hasPerm('group:reorder')?'<button class="btn btn-outline btn-xs" onclick="mvGroup('+i+','+gi+',1)" '+(gi===gs.length-1?'disabled':'')+'>▼</button>':'')+
+              ' 文案 #'+(gi+1)+(nx?' <span class="group-next">← 下次推送</span>':'')+'</span>'+
+            (hasPerm('group:delete')?'<button class="btn btn-outline btn-xs" onclick="rmGroup('+i+','+gi+')"'+(gs.length<=1?' disabled':'')+'>删除</button>':'')+'</div>'+
+            '<div class="g-type-row">'+
+              '<label>类型</label>'+
+              '<select onchange="svGroupType('+i+','+gi+',this.value)">'+
+                allTypes.map(t => '<option value="'+esc(t)+'" '+(g.type===t?'selected':'')+'>'+esc(t)+'</option>').join('')+
+              '</select>'+
+            '</div>'+
+            '<textarea id="gc'+i+'_'+gi+'" placeholder="输入推送文案..." onblur="svGroup('+i+','+gi+')">'+esc(g.copy||'')+'</textarea>'+
+            '<div class="g-actions">'+
+              (hasPerm('image:upload')?'<button class="btn btn-outline btn-xs" onclick="upImg('+i+','+gi+')">📷 图片</button>':'')+
+              '<button class="btn btn-success btn-xs" onclick="svGroup('+i+','+gi+')">💾 文案</button>'+
+              (hasPerm('poster:preview')?'<button class="btn btn-outline btn-xs" onclick="previewPoster('+i+','+gi+')">🖼️ 海报</button>':'')+
+              (hasPerm('ai:generate-copy')?'<button class="btn btn-outline btn-xs" onclick="aiGen('+i+','+gi+')">🤖 AI 生成</button>':'')+
+              (hasPerm('image:ai-generate')?'<button class="btn btn-outline btn-xs" onclick="aiGenImage('+i+','+gi+')">🎨 AI 图片</button>':'')+
+            '</div>'+
+            '<div class="preview" id="gp'+i+'_'+gi+'">'+(g.image?'<img src="/admin/images/'+esc(g.image)+'?t='+Date.now()+'">':'')+'</div>'+
+          '</div>';
+        }).join('')+
+        '<div class="card-ft">'+
+          (hasPerm('group:create')?'<button class="btn btn-outline btn-xs" onclick="addGroup('+i+')">+ 添加文案</button>':'')+
+          (hasPerm('activity:delete')?'<button class="btn btn-danger btn-xs" onclick="delAct('+i+')" style="margin-left:auto">删除活动</button>':'')+
+        '</div>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+}
+
+function toggleCard(i) {
+  document.getElementById('cb'+i).classList.toggle('open');
+  document.getElementById('ca'+i).classList.toggle('open');
+  _openCardIdx = document.getElementById('cb'+i).classList.contains('open') ? i : undefined;
+}
+function filterActivities() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const t = document.getElementById('typeFilter').value;
+  renderActs(allActs.filter(a=>{if(q&&!a.name.toLowerCase().includes(q))return false;if(t&&a.type!==t)return false;return true;}));
+}
+function updateStats(acts) {
+  document.getElementById('statTotal').textContent = acts.length;
+  document.getElementById('statEnabled').textContent = acts.filter(a=>a.enabled!==false).length;
+  document.getElementById('statGroups').textContent = acts.reduce((s,a)=>s+(a.groups||[]).length,0);
+}
+
+// ===== Activity CRUD =====
+const nTimers={};
+function svName(i,v) {
+  clearTimeout(nTimers[i]); nTimers[i]=setTimeout(async()=>{
+    const a=allActs[i]; if(!v.trim()||v===a.name)return;
+    try{await aj('/admin/activities/'+encodeURIComponent(a.id),{method:'PUT',body:{name:v.trim()}});a.name=v.trim();toast('已更新','success');}catch(e){toast('失败: '+e.message,'error');}
+  },500);
+}
+async function togEn(i) {
+  const a=allActs[i]; const nv=a.enabled!==false?false:true;
+  try{await aj('/admin/activities/'+encodeURIComponent(a.id),{method:'PUT',body:{enabled:nv}});a.enabled=nv;renderActs(allActs);updateStats(allActs);toast(nv?'已启用':'已停用','success');}catch(e){toast('失败: '+e.message,'error');}
+}
+function openCreateModal() { document.getElementById('createModal').classList.add('open'); const sel = document.getElementById('newType'); sel.innerHTML = allTypes.map(t => '<option value="'+esc(t)+'">'+esc(t)+'</option>').join(''); }
+function closeCreateModal() { document.getElementById('createModal').classList.remove('open'); document.getElementById('newName').value=''; document.getElementById('newCopy').value=''; }
+async function createActivity() {
+  const n=document.getElementById('newName').value.trim(); if(!n){toast('请输入名称','error');return;}
+  try{await aj('/admin/activities',{method:'POST',body:{name:n,activityType:document.getElementById('newType').value,copy:document.getElementById('newCopy').value.trim()}});toast('已创建','success');closeCreateModal();loadActivities();}catch(e){toast('失败: '+e.message,'error');}
+}
+async function delAct(i) { if(!confirm('确认删除？'))return; try{await aj('/admin/activities/'+encodeURIComponent(allActs[i].id),{method:'DELETE'});toast('已删除','success');loadActivities(i>0?i-1:0);}catch(e){toast('失败: '+e.message,'error');} }
+async function dupAct(i) {
+  const a=allActs[i]; if(!a)return;
+  const name = a.name + ' (copy)';
+  try{
+    const d=await aj('/admin/activities',{method:'POST',body:{name,activityType:a.type}});
+    // 复制所有文案组
+    const groups = a.groups || [];
+    for (const g of groups) {
+      if (g.copy) await aj('/admin/activities/'+encodeURIComponent(d.id)+'/groups',{method:'POST',body:{copy:g.copy}});
+    }
+    toast('已复制为新活动','success'); loadActivities();
+  }catch(e){toast('复制失败: '+e.message,'error');}
+}
+
+// ===== 自动保存 =====
+async function _savePendingGroups() {
+  if (!allActs) return;
+  const saves = [];
+  allActs.forEach((a, i) => {
+    (a.groups || []).forEach((g, gi) => {
+      const el = document.getElementById('gc' + i + '_' + gi);
+      if (el && el.value !== g.copy) {
+        g.copy = el.value;
+        saves.push(
+          fetch('/admin/activities/' + encodeURIComponent(a.id) + '/groups/' + encodeURIComponent(g.id), {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + gt() },
+            body: JSON.stringify({ copy: el.value }),
+          }).catch(() => {})
+        );
+      }
+    });
+  });
+  await Promise.all(saves);
+}
+
+// ===== Groups =====
+async function addGroup(i) { try{await aj('/admin/activities/'+encodeURIComponent(allActs[i].id)+'/groups',{method:'POST',body:{copy:''}});toast('已添加','success');loadActivities(i);}catch(e){toast('失败: '+e.message,'error');} }
+async function rmGroup(i,gi) { if(!confirm('确认删除？'))return; const g=(allActs[i].groups||[])[gi]; if(!g||!g.id)return; try{await aj('/admin/activities/'+encodeURIComponent(allActs[i].id)+'/groups/'+encodeURIComponent(g.id),{method:'DELETE'});toast('已删除','success');loadActivities(i);}catch(e){toast('失败: '+e.message,'error');} }
+async function svGroup(i,gi) {
+  const a=allActs[i];const g=(a.groups||[])[gi];if(!g||!g.id)return;
+  const c=document.getElementById('gc'+i+'_'+gi).value;
+  try{await aj('/admin/activities/'+encodeURIComponent(a.id)+'/groups/'+encodeURIComponent(g.id),{method:'PUT',body:{copy:c}});g.copy=c;toast('已保存','success');}catch(e){toast('失败: '+e.message,'error');}
+}
+let penUp=null; document.getElementById('imgUpload').addEventListener('change',function(e){if(!penUp)return;const p=penUp;penUp=null;if(e.target.files&&e.target.files[0])doUp(p.i,p.gi,e.target.files[0]);e.target.value='';});
+function upImg(i,gi){penUp={i,gi};document.getElementById('imgUpload').click();}
+async function doUp(i,gi,file) {
+  const g=(allActs[i].groups||[])[gi];if(!g||!g.id){toast('失败','error');return;}if(file.size>10*1024*1024){toast('图片太大','error');return;}
+  const fd=new FormData();fd.append('image',file);
+  try{await aj('/admin/activities/'+encodeURIComponent(allActs[i].id)+'/groups/'+encodeURIComponent(g.id)+'/image',{method:'POST',body:fd});toast('上传成功','success');loadActivities(i);}catch(e){toast('失败: '+e.message,'error');}
+}
+
+// ===== Reorder =====
+async function mvAct(i, dir) {
+  const na = [...allActs]; const j = i + dir;
+  if (j < 0 || j >= na.length) return;
+  [na[i], na[j]] = [na[j], na[i]];
+  allActs = na;
+  const platform = curPlat || 'bx19';
+  try { await aj('/admin/activities/reorder', { method:'PUT', body:{ platform, orderedIds: allActs.map(a => a.id) } }); renderActs(allActs); updateStats(allActs); }
+  catch(e) { toast('排序失败: '+e.message,'error'); loadActivities(); }
+}
+async function mvGroup(i, gi, dir) {
+  const a = allActs[i]; if (!a) return;
+  const gs = [...(a.groups||[])]; const j = gi + dir;
+  if (j < 0 || j >= gs.length) return;
+  [gs[gi], gs[j]] = [gs[j], gs[gi]];
+  a.groups = gs;
+  try { await aj('/admin/activities/'+encodeURIComponent(a.id)+'/groups/reorder', { method:'PUT', body:{ orderedIds: gs.map(g => g.id) } }); renderActs(allActs); }
+  catch(e) { toast('排序失败: '+e.message,'error'); loadActivities(); }
+}
+
+// ===== AI =====
+let _aiTarget = null;
+function aiGen(i,gi) {
+  _aiTarget = {i, gi};
+  document.getElementById('aiPromptModal').classList.add('open');
+  document.getElementById('aiPromptText').value = localStorage.getItem('ai_custom_prompt') || '';
+  document.getElementById('aiPromptText').focus();
+}
+async function doAiGen() {
+  if (!_aiTarget) return;
+  const {i, gi} = _aiTarget;
+  const a=allActs[i]; const el=document.getElementById('gc'+i+'_'+gi);
+  const apiKey = localStorage.getItem('ai_api_key');
+  const provider = localStorage.getItem('ai_provider') || 'deepseek';
+  const baseUrl = localStorage.getItem('ai_base_url') || '';
+  const customPrompt = document.getElementById('aiPromptText').value.trim();
+  if (customPrompt) localStorage.setItem('ai_custom_prompt', customPrompt);
+  if (!apiKey) { toast('请在系统管理中先配置 AI API Key','error'); document.getElementById('aiPromptModal').classList.remove('open'); return; }
+  try{
+    const d=await aj('/admin/ai-generate',{method:'POST',body:{activity:{name:a.name,type:a.type},prompt:customPrompt||undefined,apiKey,provider,baseUrl}});
+    el.value=d.copy; toast('AI 文案已生成，记得保存','success');
+  }catch(e){toast('AI 失败: '+e.message,'error');}
+  document.getElementById('aiPromptModal').classList.remove('open');
+  _aiTarget = null;
+}
+
+let _imgTarget = null;
+async function aiGenImage(i, gi) {
+  const a = allActs[i]; const g = (a.groups||[])[gi];
+  const desc = prompt('描述你想要生成的图片（英文描述效果更好）：', a.name ? 'Promotional banner for '+a.name : 'Promotional banner');
+  if (!desc) return;
+  const apiKey = localStorage.getItem('ai_api_key');
+  if (!apiKey) { toast('请在系统管理中先配置 AI API Key','error'); return; }
+  _imgTarget = {i, gi};
+  const btn = document.querySelector('#cb'+i+' .g-actions button:nth-child(5)');
+  if (btn) { btn.disabled=true; btn.textContent='⏳ 生成中...'; }
+  try {
+    const d = await aj('/admin/ai-generate-image', { method:'POST', body:{ prompt:desc, apiKey, activityId:a.id, groupId:g.id } });
+    toast('🎨 AI 图片已生成','success');
+    loadActivities();
+  } catch(e) { toast('生成失败: '+e.message,'error'); }
+  if (btn) { btn.disabled=false; btn.textContent='🎨 AI 图片'; }
+  _imgTarget = null;
+}
+
+// ===== Poster Preview =====
+function previewPoster(i, gi) {
+  const a = allActs[i];
+  if (!a) return;
+  const g = (a.groups || [])[gi || 0];
+  document.getElementById('posterModalLoading').style.display = 'flex';
+  document.getElementById('posterModalLoading').textContent = '';
+  document.getElementById('posterModalImg').style.display = 'none';
+  document.getElementById('posterModalCopy').style.display = 'none';
+  document.getElementById('posterModal').classList.add('open');
+  document.getElementById('posterModalName').textContent = a.name + (g ? ' — 第' + (gi + 1) + '组' : '');
+  const acts = document.getElementById('posterModalActs');
+  acts.innerHTML = allActs.map((x, xi) =>
+    '<span class="pm-tab'+(xi===i?' pm-active':'')+'" onclick="previewPoster('+xi+','+gi+')">'+esc(x.name)+'</span>'
+  ).join('');
+
+  // 如果有上传的图片，直接展示图片+文案（和推送效果一致）
+  if (g && g.image) {
+    const copyEl = document.getElementById('posterModalCopy');
+    const copy = g.copy || '';
+    copyEl.textContent = copy;
+    copyEl.style.display = copy ? 'block' : 'none';
+
+    const imgUrl = '/admin/images/' + esc(g.image) + '?t=' + Date.now();
+    const img = document.getElementById('posterModalImg');
+    img.src = imgUrl;
+    img.style.display = 'block';
+    document.getElementById('posterModalLoading').style.display = 'none';
+    return;
+  }
+
+  // 没有图片时用装饰海报
+  fetch('/admin/preview-image', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer '+gt() },
+    body: JSON.stringify({ activity: { name: a.name, type: a.type } }),
+  }).then(r => {
+    if (!r.ok) throw new Error('生成失败');
+    return r.blob();
+  }).then(blob => {
+    const url = URL.createObjectURL(blob);
+    const img = document.getElementById('posterModalImg');
+    img.src = url;
+    img.style.display = 'block';
+    document.getElementById('posterModalLoading').style.display = 'none';
+  }).catch(err => {
+    document.getElementById('posterModalLoading').innerHTML = '<span style="color:#ef4444;font-size:13px">❌ 生成失败: '+err.message+'</span>';
+  });
+}
+function closePosterModal() {
+  document.getElementById('posterModal').classList.remove('open');
+  const img = document.getElementById('posterModalImg');
+  if (img.src) URL.revokeObjectURL(img.src);
+  img.src = '';
+}
+
+// ===== Push =====
+async function triggerPush() {
+  if(!confirm('确认执行推送？'))return;
+  const btn=document.getElementById('pushBtn'); btn.disabled=true; btn.textContent='推送中...';
+  try{const d=await aj('/admin/push',{method:'POST'});toast('推送成功！已发送'+(d.pushed||[]).length+'个','success');loadStatus();loadActivities();}catch(e){toast('推送失败: '+e.message,'error');}
+  btn.disabled=false; btn.textContent='📤 立即推送';
+}
+
+// ===== Settings =====
+async function loadSchedule() {
+  try {
+    const s = await aj('/admin/schedule');
+    const schedules = s.pushSchedules || s.schedule?.pushSchedules || [];
+    // 设置默认值
+    const defaultEntry = schedules.find(s => s.type === '__all__');
+    const defaultSel = document.querySelector('.schedule-select[data-type="__all__"]');
+    if (defaultSel) defaultSel.value = defaultEntry?.cron || '';
+    document.getElementById('scheduleStatus').textContent = (s.isRunning !== undefined ? s.isRunning : s.schedule?.isRunning) ? '运行中' : '已停止';
+    // 更新定时刻度签
+    const lbl = defaultSel && defaultSel.options[defaultSel.selectedIndex] ? defaultSel.options[defaultSel.selectedIndex].text : '';
+    document.getElementById('scheduleLabel').textContent = (s.isRunning !== undefined ? s.isRunning : s.schedule?.isRunning) ? (defaultEntry ? lbl : '多类型') : '未启动';
+    // 按类型填充
+    const types = allTypes || [];
+    const container = document.getElementById('perTypeSchedules');
+    if (types.length > 0) {
+      container.innerHTML = types.map(t => {
+        const entry = schedules.find(s => s.type === t);
+        const val = entry?.cron || '';
+        return '<div class="field" style="margin-bottom:6px">' +
+          '<label>类型: ' + esc(t) + '</label>' +
+          '<select class="schedule-select" data-type="' + esc(t) + '" style="font-family:monospace;margin-left:8px">' +
+          '<option value="">不推送</option>' +
+          getFreqOpts().map(f => '<option value="' + esc(f[0]) + '" ' + (val === f[0] ? 'selected' : '') + '>' + esc(f[1]) + '</option>').join('') +
+          '</select>' +
+          '</div>';
+      }).join('');
+    } else {
+      container.innerHTML = '';
+    }
+  } catch(e) {}
+}
+// 读取默认下拉的频率选项
+function getFreqOpts() {
+  const sel = document.querySelector('.schedule-select[data-type="__all__"]');
+  if (!sel) return [];
+  const opts = [];
+  for (let i = 0; i < sel.options.length; i++) {
+    opts.push([sel.options[i].value, sel.options[i].text]);
+  }
+  return opts;
+}
+async function saveSchedule() {
+  try {
+    const selects = document.querySelectorAll('.schedule-select');
+    const schedules = [];
+    selects.forEach(sel => {
+      const type = sel.getAttribute('data-type');
+      const cron = sel.value;
+      if (cron) schedules.push({ type, cron });
+    });
+    await aj('/admin/schedule', { method:'PUT', body:{ schedules } });
+    toast('已更新');
+    loadSchedule();
+  } catch(e) { toast('保存失败: '+e.message,'error'); }
+}
+async function loadStatus() { try{const s=await aj('/admin/status');document.getElementById('pushStatus').textContent=s.isPushing?'推送中':(s.lastPushSuccess?'正常':'失败');document.getElementById('lastPush').textContent=s.lastPushAt?new Date(s.lastPushAt).toLocaleString():'-';document.getElementById('pushCount').textContent=s.lastActivityCount||'-';document.getElementById('statLast').textContent=s.lastPushAt?new Date(s.lastPushAt).toLocaleString():'-';document.getElementById('statLastSub').textContent=(s.lastActivityCount||'0')+'个活动';if(s.nextActivity)document.getElementById('nextPushName').textContent=s.nextActivity;else document.getElementById('nextPushName').textContent='-';}catch(e){} }
+
+// ===== AI Config =====
+function loadAiConfig() {
+  const k = localStorage.getItem('ai_api_key');
+  const p = localStorage.getItem('ai_provider') || 'deepseek';
+  const b = localStorage.getItem('ai_base_url') || '';
+  if (k) document.getElementById('aiApiKey').value = k;
+  document.getElementById('aiProvider').value = p;
+  if (b) document.getElementById('aiBaseUrl').value = b;
+}
+function saveAiConfig() {
+  const k = document.getElementById('aiApiKey').value.trim();
+  const p = document.getElementById('aiProvider').value;
+  const b = document.getElementById('aiBaseUrl').value.trim();
+  if (k) localStorage.setItem('ai_api_key', k);
+  localStorage.setItem('ai_provider', p);
+  if (b) localStorage.setItem('ai_base_url', b); else localStorage.removeItem('ai_base_url');
+  // 同步到后端，用于自动生成
+  aj('/admin/ai-config', { method:'PUT', body:{ apiKey:k, provider:p, baseUrl:b } }).catch(()=>{});
+  document.getElementById('aiStatus').textContent = '已保存';
+  setTimeout(()=>document.getElementById('aiStatus').textContent='', 2000);
+  toast('AI 配置已保存','success');
+}
+function onProviderChange() {
+  const p = document.getElementById('aiProvider').value;
+  const urlEl = document.getElementById('aiBaseUrl');
+  if (p === 'groq' && !urlEl.value) urlEl.value = 'https://api.groq.com/openai/v1';
+  if (p === 'deepseek' && !urlEl.value) urlEl.value = 'https://api.deepseek.com/v1';
+  if (p === 'kimi' && !urlEl.value) urlEl.value = 'https://api.55.ai/v1';
+}
+
+// ===== Channels =====
+async function loadChannels() {
+  try {
+    const d = await aj('/admin/channels');
+    document.getElementById('defaultChatId').textContent = d.defaultChatId || '未配置';
+    renderChannels(d.channels || []);
+  } catch(e) {}
+}
+function renderChannels(chs) {
+  const el = document.getElementById('channelList');
+  if (!chs.length) {
+    el.innerHTML = '<div style="padding:10px 14px;background:#0a0a0f;border:1px solid #222;border-radius:6px;text-align:center;color:#555;font-size:13px">暂无自定义频道</div>';
+    return;
+  }
+  el.innerHTML = chs.map(c => '<div style="display:flex;align-items:center;gap:8px;padding:8px 14px;background:#0a0a0f;border:1px solid #222;border-radius:6px;margin-bottom:6px">' +
+    '<div class="toggle '+(c.enabled!==false?'on':'')+'" onclick="togChannel(\''+esc(c.chatId)+'\','+(!(c.enabled!==false)) +')"></div>' +
+    '<div style="flex:1;min-width:0">' +
+      '<div style="font-size:13px;font-weight:600;color:#e0e0e0">'+esc(c.name||c.chatId)+'</div>' +
+      '<code style="font-size:11px;color:#666">'+esc(c.chatId)+'</code>' +
+      (c.platform ? ' <span style="font-size:10px;padding:1px 6px;border-radius:8px;background:rgba(245,158,11,.1);color:#fbbf24;border:1px solid rgba(245,158,11,.2)">'+esc(c.platform)+'</span>' : '') +
+    '</div>' +
+    '<button class="btn btn-outline btn-xs" onclick="testChannel(\''+esc(c.chatId)+'\')" id="tst_'+esc(c.chatId)+'">📤 测试</button>' +
+    '<button class="btn btn-danger btn-xs" onclick="delChannel(\''+esc(c.chatId)+'\')">删除</button>' +
+  '</div>').join('');
+}
+function showChannelForm() {
+  document.getElementById('channelForm').style.display='block';
+  document.getElementById('showChannelFormBtn').style.display='none';
+  // 填充平台下拉
+  const sel = document.getElementById('newChannelPlatform');
+  const platOpts = document.getElementById('platformSelect').options;
+  const opts = ['<option value="">全部站点</option>'];
+  for (let i = 0; i < platOpts.length; i++) {
+    const o = platOpts[i];
+    opts.push('<option value="'+o.value+'" '+(curPlat===o.value?'selected':'')+'>'+o.value+'</option>');
+  }
+  sel.innerHTML = opts.join('');
+}
+function hideChannelForm() {
+  document.getElementById('channelForm').style.display='none';
+  document.getElementById('showChannelFormBtn').style.display='';
+  document.getElementById('newChannelId').value='';
+  document.getElementById('newChannelName').value='';
+  document.getElementById('channelStatus').textContent='';
+}
+async function addChannel() {
+  const id = document.getElementById('newChannelId').value.trim();
+  const name = document.getElementById('newChannelName').value.trim();
+  const platform = document.getElementById('newChannelPlatform').value;
+  if (!id) { document.getElementById('channelStatus').textContent='请填写 Chat ID'; return; }
+  try {
+    await aj('/admin/channels', { method:'POST', body:{ chatId:id, name:name || undefined, platform:platform || undefined } });
+    toast('频道已添加','success'); hideChannelForm(); loadChannels();
+  } catch(e) { document.getElementById('channelStatus').textContent='失败: '+e.message; }
+}
+async function togChannel(chatId, enabled) {
+  try { await aj('/admin/channels/'+encodeURIComponent(chatId), { method:'PUT', body:{ enabled } }); loadChannels(); } catch(e) { toast('失败: '+e.message,'error'); }
+}
+async function delChannel(chatId) {
+  if (!confirm('确认删除此频道？')) return;
+  try { await aj('/admin/channels/'+encodeURIComponent(chatId), { method:'DELETE' }); toast('已删除','success'); loadChannels(); } catch(e) { toast('失败: '+e.message,'error'); }
+}
+async function testChannel(chatId) {
+  const btn = document.getElementById('tst_'+chatId);
+  if (!btn) return;
+  btn.disabled = true; btn.textContent = '测试中...';
+  try {
+    const d = await aj('/admin/channels/test', { method:'POST', body:{ chatId: String(chatId) } });
+    if (d.ok) { toast('测试成功，消息已发送','success'); btn.textContent = '✅ 正常'; }
+    else { toast('测试失败: '+esc(d.error||'未知'),'error'); btn.textContent = '❌ 失败'; }
+    setTimeout(() => { btn.disabled = false; btn.textContent = '📤 测试'; }, 3000);
+  } catch(e) { toast('测试失败: '+e.message,'error'); btn.disabled = false; btn.textContent = '📤 测试'; }
+}
+async function discoverChannels() {
+  try {
+    const d = await aj('/api/push/discover-chat', { noAuth: false });
+    const el = document.getElementById('discoveredChannels');
+    const list = document.getElementById('discoveredList');
+    if (!d.chats || !d.chats.length) {
+      toast('未发现频道，请先把机器人加入目标频道/群组','error');
+      el.style.display='none';
+      return;
+    }
+    list.innerHTML = d.chats.map(c =>
+      '<div style="display:flex;align-items:center;gap:8px;padding:8px 14px;background:#0a0a0f;border:1px solid #22c55e;border-radius:6px;margin-bottom:6px">' +
+      '<div style="flex:1;min-width:0">' +
+        '<div style="font-size:13px;font-weight:600;color:#e0e0e0">'+esc(c.title||'未知')+'</div>' +
+        '<code style="font-size:11px;color:#666">'+esc(c.id)+' ('+esc(c.type)+')</code>' +
+      '</div>' +
+      '<button class="btn btn-success btn-xs" onclick="addDiscoveredChannel(\''+c.id+'\',\''+esc(c.title||'')+'\')">添加</button>' +
+      '</div>'
+    ).join('');
+    el.style.display='block';
+    toast('发现 '+d.chats.length+' 个频道','success');
+  } catch(e) { toast('发现失败: '+e.message,'error'); }
+}
+async function addDiscoveredChannel(chatId, name) {
+  try {
+    await aj('/admin/channels', { method:'POST', body:{ chatId: String(chatId), name: name || undefined } });
+    toast('频道已添加','success');
+    document.getElementById('discoveredChannels').style.display='none';
+    loadChannels();
+  } catch(e) { toast('添加失败: '+e.message,'error'); }
+}
+async function resolveChat() {
+  const input = document.getElementById('resolveChatInput');
+  const username = input.value.trim().replace('@', '');
+  if (!username) { toast('请输入频道 @username','error'); return; }
+  try {
+    const d = await aj('/api/push/resolve-chat?username='+encodeURIComponent(username), { noAuth: false });
+    if (!d.chat) { toast('未找到频道，请确认机器人已在频道内','error'); return; }
+    const id = String(d.chat.id);
+    const name = d.chat.title || id;
+    // 直接问是否添加
+    document.getElementById('discoveredList').innerHTML =
+      '<div style="display:flex;align-items:center;gap:8px;padding:8px 14px;background:#0a0a0f;border:1px solid #22c55e;border-radius:6px">' +
+      '<div style="flex:1;min-width:0">' +
+        '<div style="font-size:13px;font-weight:600;color:#e0e0e0">'+esc(name)+'</div>' +
+        '<code style="font-size:11px;color:#666">'+esc(id)+' ('+esc(d.chat.type)+')</code>' +
+      '</div>' +
+      '<button class="btn btn-success btn-xs" onclick="addDiscoveredChannel(\''+id+'\',\''+esc(name)+'\')">添加</button>' +
+      '</div>';
+    document.getElementById('discoveredChannels').style.display='block';
+  } catch(e) { toast('查找失败: '+e.message,'error'); }
+}
+
+// ===== Links =====
+async function loadLinks() {
+  try {
+    const d = await aj('/admin/links');
+    renderLinks(d.links || []);
+  } catch(e) {}
+}
+function renderLinks(links) {
+  const el = document.getElementById('linkPoolList');
+  if (!links.length) {
+    el.innerHTML = '<div style="padding:10px 14px;background:#0a0a0f;border:1px solid #222;border-radius:6px;text-align:center;color:#555;font-size:13px">暂无链接，添加一条吧</div>';
+    return;
+  }
+  el.innerHTML = links.map(l =>
+    '<div style="display:flex;align-items:center;gap:8px;padding:8px 14px;background:#0a0a0f;border:1px solid #222;border-radius:6px;margin-bottom:6px">' +
+    '<div style="flex:1;min-width:0">' +
+      '<div style="font-size:12px;color:#60a5fa;word-break:break-all">'+esc(l.url)+'</div>' +
+      '<div style="font-size:10px;color:#555">'+esc(l.createdAt || '')+'</div>' +
+    '</div>' +
+    '<button class="btn btn-danger btn-xs" onclick="delLink(\''+l.id+'\')">删除</button>' +
+    '</div>'
+  ).join('');
+}
+async function addLink() {
+  const url = document.getElementById('newLinkUrl').value.trim();
+  if (!url) { document.getElementById('linkStatus').textContent='请输入链接'; return; }
+  try {
+    await aj('/admin/links', { method:'POST', body:{ url } });
+    document.getElementById('newLinkUrl').value = '';
+    document.getElementById('linkStatus').textContent = '';
+    toast('链接已添加','success');
+    loadLinks();
+  } catch(e) { document.getElementById('linkStatus').textContent='失败: '+e.message; }
+}
+async function delLink(id) {
+  if (!confirm('确认删除此链接？')) return;
+  try {
+    await aj('/admin/links/'+encodeURIComponent(id), { method:'DELETE' });
+    toast('已删除','success');
+    loadLinks();
+  } catch(e) { toast('删除失败: '+e.message,'error'); }
+}
+
+// ===== Users =====
+async function loadUsers() {
+  document.getElementById('usersLoading').classList.add('show');
+  try {
+    const d=await aj('/admin/users');
+    document.getElementById('userList').innerHTML='<div class="user-list">'+(d.users||[]).map(u=>{
+      const pc = u.permissions?.length||0;
+      const permBadge = u.role==='super_admin'
+        ? '<span class="up" style="color:#fbbf24">全部权限</span>'
+        : pc>0 ? '<span class="up" style="color:#60a5fa;cursor:help" title="'+esc((u.permissions||[]).join(', '))+'">'+pc+'项权限</span>'
+               : '<span class="up" style="color:#666">默认权限</span>';
+      return '<div class="user-row"><div><span class="un">'+esc(u.username)+'</span> <span class="ur">'+(u.role==='super_admin'?'超级管理员':'管理员')+'</span>'+(u.platforms?.length?' <span class="up">'+esc(u.platforms.join(', '))+'</span>':'')+permBadge+'</div><div style="display:flex;gap:4px"><button class="btn btn-outline btn-xs" onclick="openEditUser(\''+u.id+'\')">编辑</button>'+(u.role!=='super_admin'?'<button class="btn btn-danger btn-xs" onclick="delUser(\''+u.id+'\')">删除</button>':'')+'</div></div>';
+    }).join('')+'</div>';
+  }catch(e){document.getElementById('userList').innerHTML='<div style="color:#ef4444;font-size:13px">加载失败</div>';}
+  document.getElementById('usersLoading').classList.remove('show');
+}
+async function delUser(id) { if(!confirm('确认删除？'))return; try{await aj('/admin/users/'+id,{method:'DELETE'});toast('已删除','success');loadUsers();}catch(e){toast('失败: '+e.message,'error');} }
+function showAddUserForm() {
+  document.getElementById('addUserCard').style.display='block';
+  const isAdmin = document.getElementById('nuRole').value === 'admin';
+  document.getElementById('nuPermField').style.display = isAdmin ? 'block' : 'none';
+  if (isAdmin) renderPermCheckboxes('nuPerms', []);
+}
+function hideAddUserForm() { document.getElementById('addUserCard').style.display='none'; document.getElementById('nuName').value='';document.getElementById('nuPass').value='';document.getElementById('nuPlatform').value=''; }
+// 角色切换显示权限
+document.addEventListener('change', function(e) {
+  if (e.target.id === 'nuRole') {
+    const isAdmin = e.target.value === 'admin';
+    document.getElementById('nuPermField').style.display = isAdmin ? 'block' : 'none';
+    if (isAdmin) renderPermCheckboxes('nuPerms', []);
+  }
+});
+async function createUser() {
+  const n=document.getElementById('nuName').value.trim(),p=document.getElementById('nuPass').value,r=document.getElementById('nuRole').value,pl=document.getElementById('nuPlatform').value.trim().split(',').map(s=>s.trim()).filter(Boolean);
+  if(!n||!p){toast('请输入用户名和密码','error');return;}
+  const perms = r==='admin' ? getSelectedPerms('nuPerms') : [];
+  try{await aj('/admin/users',{method:'POST',body:{username:n,password:p,role:r,platforms:pl,permissions:perms}});toast('已添加','success');hideAddUserForm();loadUsers();}catch(e){toast('失败: '+e.message,'error');}
+}
+
+// ===== Types =====
+let allTypes = [];
+async function loadTypes() {
+  document.getElementById('typesLoading').classList.add('show');
+  try {
+    const d = await aj('/admin/types');
+    allTypes = d.types || [];
+    renderTypes(allTypes);
+    // Update create modal type dropdown
+    const sel = document.getElementById('newType');
+    if (sel) sel.innerHTML = allTypes.map(t => '<option value="'+esc(t)+'">'+esc(t)+'</option>').join('');
+    // Update filter dropdown
+    const filter = document.getElementById('typeFilter');
+    if (filter) {
+      const cur = filter.value;
+      filter.innerHTML = '<option value="">全部类型</option>' + allTypes.map(t => '<option value="'+esc(t)+'" '+(cur===t?'selected':'')+'>'+esc(t)+'</option>').join('');
+    }
+    // Re-render activities to update per-group type selectors
+    if (allActs.length) renderActs(allActs);
+  } catch(e) {}
+  document.getElementById('typesLoading').classList.remove('show');
+}
+function renderTypes(types) {
+  const el = document.getElementById('typeList');
+  if (!types || !types.length) {
+    el.innerHTML = '<div style="padding:14px;text-align:center;color:#555;font-size:13px">暂无类型，点击上方添加</div>';
+    return;
+  }
+  el.innerHTML = '<div style="background:#14141e;border:1px solid #222;border-radius:8px;overflow:hidden">' +
+    types.map(t => '<div style="display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid #1a1a26">' +
+      '<code style="background:#0a0a0f;padding:4px 12px;border-radius:4px;font-size:13px;color:#fbbf24">'+esc(t)+'</code>' +
+      '<div style="flex:1"></div>' +
+      (hasPerm('type:edit')?'<button class="btn btn-outline btn-xs" onclick="renameType(\''+esc(t)+'\')">✏️</button>':'') +
+      (hasPerm('type:delete')?'<button class="btn btn-danger btn-xs" onclick="deleteType(\''+esc(t)+'\')">删除</button>':'') +
+    '</div>').join('') + '</div>';
+}
+function showAddTypeForm() { document.getElementById('addTypeCard').style.display='block'; }
+function hideAddTypeForm() { document.getElementById('addTypeCard').style.display='none'; document.getElementById('ntName').value=''; }
+async function createType() {
+  const name = document.getElementById('ntName').value.trim();
+  if (!name) { toast('请输入类型名称','error'); return; }
+  try { await aj('/admin/types', { method:'POST', body:{ name } }); toast('已添加','success'); hideAddTypeForm(); loadTypes(); } catch(e) { toast('失败: '+e.message,'error'); }
+}
+async function deleteType(name) {
+  if (!confirm('确认删除类型「'+name+'」？')) return;
+  try { await aj('/admin/types/'+encodeURIComponent(name), { method:'DELETE' }); toast('已删除','success'); loadTypes(); } catch(e) { toast('失败: '+e.message,'error'); }
+}
+async function renameType(oldName) {
+  const newName = prompt('输入新名称：', oldName);
+  if (!newName || newName === oldName) return;
+  try { await aj('/admin/types/'+encodeURIComponent(oldName), { method:'PUT', body:{ newName } }); toast('已重命名','success'); loadTypes(); } catch(e) { toast('失败: '+e.message,'error'); }
+}
+async function svGroupType(i, gi, type) {
+  const a = allActs[i]; const g = (a.groups||[])[gi];
+  if (!g || !g.id) return;
+  g.type = type;
+  try { await aj('/admin/activities/'+encodeURIComponent(a.id)+'/groups/'+encodeURIComponent(g.id), { method:'PUT', body:{ type } }); } catch(e) { toast('保存失败: '+e.message,'error'); }
+}
+
+// ===== Sites =====
+async function loadSites() {
+  document.getElementById('sitesLoading').classList.add('show');
+  try {
+    const d = await aj('/admin/sites');
+    document.getElementById('siteList').innerHTML =
+      '<div style="background:#14141e;border:1px solid #222;border-radius:8px;overflow:hidden">' +
+      '<table style="width:100%;border-collapse:collapse;font-size:13px">' +
+      '<thead><tr style="border-bottom:1px solid #222;color:#888;font-size:11px;text-transform:uppercase;letter-spacing:.5px">' +
+      '<th style="padding:12px 16px;text-align:left">站点标识</th>' +
+      '<th style="padding:12px 16px;text-align:left">显示名称</th>' +
+      '<th style="padding:12px 16px;text-align:left">备注</th>' +
+      '<th style="padding:12px 16px;text-align:center">活动数</th>' +
+	      '<th style="padding:12px 16px;text-align:center">机器人</th>' +
+      '<th style="padding:12px 16px;text-align:right">操作</th>' +
+      '</tr></thead><tbody>' +
+      (d.sites||[]).map(s => '<tr style="border-bottom:1px solid #1a1a26">' +
+        '<td style="padding:10px 16px"><code style="background:#0a0a0f;padding:2px 8px;border-radius:4px;font-size:12px;color:#fbbf24">'+esc(s.key)+'</code></td>' +
+        '<td style="padding:10px 16px"><input class="si-name" data-key="'+esc(s.key)+'" value="'+esc(s.displayName||s.key)+'" style="background:#0a0a0f;border:1px solid #333;border-radius:4px;color:#e0e0e0;padding:6px 10px;font-size:13px;width:140px;outline:none" onfocus="this.style.borderColor=\'#fbbf24\'" onblur="this.style.borderColor=\'\'"></td>' +
+        '<td style="padding:10px 16px"><input class="si-remark" data-key="'+esc(s.key)+'" value="'+esc(s.remark||'')+'" style="background:#0a0a0f;border:1px solid #333;border-radius:4px;color:#e0e0e0;padding:6px 10px;font-size:13px;width:200px;outline:none" onfocus="this.style.borderColor=\'#fbbf24\'" onblur="this.style.borderColor=\'\'"></td>' +
+        '<td style="padding:10px 16px;text-align:center;color:#666">'+s.activityCount+'</td>' +
+	        '<td style="padding:10px 16px;text-align:center">' +
+	          '<span class="bot-token-badge" style="cursor:pointer;font-size:11px;padding:2px 8px;border-radius:4px;background:'+(s.hasBotToken?'rgba(34,197,94,.1);color:#22c55e;border:1px solid rgba(34,197,94,.2)':'rgba(100,100,100,.1);color:#888;border:1px solid rgba(100,100,100,.2)')+'" onclick="editBotToken(\''+esc(s.key)+'\')">' +
+	            (s.hasBotToken?'✅ 已绑定':'<span style="color:#555">未绑定</span>') +
+	          '</span>' +
+	        '</td>' +
+        '<td style="padding:10px 16px;text-align:right;white-space:nowrap">' +
+          '<button class="btn btn-success btn-xs" onclick="saveSite(\''+esc(s.key)+'\')" style="margin-right:4px">保存</button>' +
+          (s.key!=='bx19'?'<button class="btn btn-danger btn-xs" onclick="delSite(\''+esc(s.key)+'\')">删除</button>':'') +
+        '</td></tr>').join('') +
+      '</tbody></table></div>';
+  } catch(e) { document.getElementById('siteList').innerHTML = '<div style="color:#ef4444;font-size:13px">加载失败: '+esc(e.message)+'</div>'; }
+  document.getElementById('sitesLoading').classList.remove('show');
+}
+
+async function saveSite(key) {
+  const name = document.querySelector('.si-name[data-key="'+key+'"]')?.value?.trim() || key;
+  const remark = document.querySelector('.si-remark[data-key="'+key+'"]')?.value?.trim() || '';
+  try {
+    await aj('/admin/sites/'+encodeURIComponent(key), { method:'PUT', body:{ displayName:name, remark } });
+    toast('已保存','success'); loadSites();
+  } catch(e) { toast('保存失败: '+e.message,'error'); }
+}
+
+function showAddSiteForm() { document.getElementById('addSiteCard').style.display='block'; }
+function hideAddSiteForm() { document.getElementById('addSiteCard').style.display='none'; document.getElementById('nsKey').value=''; document.getElementById('nsName').value=''; document.getElementById('nsRemark').value=''; document.getElementById('nsUser').value=''; document.getElementById('nsPass').value=''; document.getElementById('nsBotToken').value=''; }
+async function createSite() {
+  const key = document.getElementById('nsKey').value.trim();
+  const name = document.getElementById('nsName').value.trim();
+  const remark = document.getElementById('nsRemark').value.trim();
+  const username = document.getElementById('nsUser').value.trim() || key;
+  const password = document.getElementById('nsPass').value.trim() || '123456';
+  if (!key) { toast('请填写站点标识','error'); return; }
+  try {
+    await aj('/admin/sites', { method:'POST', body:{ key } });
+    if (name || remark) {
+      await aj('/admin/sites/'+encodeURIComponent(key), { method:'PUT', body:{ displayName:name||key, remark } });
+    }
+    // 保存 bot token（如果有）
+      const botToken = document.getElementById('nsBotToken').value.trim();
+      if (botToken) { await aj('/admin/sites/'+encodeURIComponent(key)+'/bot-token', { method:'PUT', body:{ botToken } }); }
+
+    // 自动创建管理员账号
+    try {
+      await aj('/admin/users', { method:'POST', body:{ username, password, role:'admin', platforms:[key] } });
+    } catch(u) { /* 用户创建失败不影响站点创建 */ }
+    toast('已添加站点 + 管理员: '+username,'success'); hideAddSiteForm(); loadSites();
+    loadPlatforms();
+    loadUsers();
+  } catch(e) { toast('添加失败: '+e.message,'error'); }
+}
+async function delSite(key) { if(!confirm('确认删除站点「'+key+'」？该操作不可恢复！'))return; try{await aj('/admin/sites/'+encodeURIComponent(key),{method:'DELETE'});toast('已删除','success');loadSites();loadPlatforms();}catch(e){toast('删除失败: '+e.message,'error');} }
+
+async function editBotToken(key) {
+  const current = document.getElementById('btKey').value;
+  if (current !== key) {
+    document.getElementById('btKey').value = key;
+    document.getElementById('btToken').value = '';
+  }
+  document.getElementById('btKeyDisplay').textContent = key;
+  document.getElementById('botTokenModal').style.display = 'flex';
+}
+async function saveBotToken() {
+  const key = document.getElementById('btKey').value;
+  const token = document.getElementById('btToken').value.trim();
+  try {
+    await aj('/admin/sites/'+encodeURIComponent(key)+'/bot-token', { method:'PUT', body:{ botToken: token || null } });
+    document.getElementById('botTokenModal').style.display = 'none';
+    toast(token?'Bot Token 已保存':'Bot Token 已清除','success');
+    loadSites();
+  } catch(e) { toast('保存失败: '+e.message,'error'); }
+}
+
+// ===== Edit User =====
+let editingUserId = null;
+async function openEditUser(id) {
+  editingUserId = id;
+  try {
+    const d = await aj('/admin/users');
+    const u = d.users.find(x => x.id === id);
+    if (!u) { toast('用户未找到','error'); return; }
+    document.getElementById('euName').value = u.username || '';
+    document.getElementById('euPass').value = '';
+    document.getElementById('euRole').value = u.role || 'admin';
+    // 加载站点列表并勾选
+    const sd = await aj('/admin/sites');
+    const platforms = u.platforms || [];
+    document.getElementById('euPlatforms').innerHTML = (sd.sites||[]).map(s =>
+      '<label style="display:flex;align-items:center;gap:8px;padding:6px 10px;cursor:pointer;border-radius:6px;background:'+(platforms.includes(s.key)?'rgba(245,158,11,.1)':'transparent')+'">' +
+      '<input type="checkbox" value="'+esc(s.key)+'" '+(platforms.includes(s.key)?'checked':'')+' style="accent-color:#fbbf24"> ' +
+      '<span style="font-size:13px">' + esc(s.displayName||s.key) + '</span>' +
+      '<code style="font-size:10px;color:#666">('+esc(s.key)+')</code>' +
+      '</label>'
+    ).join('');
+    // 权限设置
+    const isSuper = u.role === 'super_admin';
+    document.getElementById('euPermField').style.display = isSuper ? 'none' : 'block';
+    if (!isSuper) renderPermCheckboxes('editUserPerms', u.permissions||[]);
+    document.getElementById('editUserModal').classList.add('open');
+  } catch(e) { toast('加载失败: '+e.message,'error'); }
+}
+function closeEditUser() { document.getElementById('editUserModal').classList.remove('open'); editingUserId = null; }
+async function saveEditUser() {
+  if (!editingUserId) return;
+  const name = document.getElementById('euName').value.trim();
+  const pass = document.getElementById('euPass').value;
+  const role = document.getElementById('euRole').value;
+  const checkboxes = document.querySelectorAll('#euPlatforms input[type="checkbox"]:checked');
+  const platforms = Array.from(checkboxes).map(cb => cb.value);
+  const perms = role === 'admin' ? getSelectedPerms('editUserPerms') : [];
+  const body = { username: name, role, platforms, permissions: perms };
+  if (pass) body.password = pass;
+  try {
+    await aj('/admin/users/'+editingUserId, { method:'PUT', body });
+    toast('已保存','success'); closeEditUser(); loadUsers();
+  } catch(e) { toast('保存失败: '+e.message,'error'); }
+}
+
+// ===== Init =====
+async function initApp() {
+  await ensurePermMap();
+  // 权限控制的 UI 可见性
+  document.getElementById('createActivityBtn').style.display = hasPerm('activity:create') ? '' : 'none';
+  document.getElementById('pushBtn').style.display = hasPerm('push:execute') ? '' : 'none';
+  // 系统标签各区域可见性
+  ;[
+    ['scheduleSection', 'schedule:view'],
+    ['pushStatusSection', 'push:view-status'],
+    ['aiConfigSection', 'ai:configure'],
+    ['channelsSection', 'channel:view'],
+    ['linksSection', 'link:view'],
+    ['typesSection', 'type:view'],
+    ['sitesSection', 'site:view'],
+    ['usersSection', 'user:view'],
+  ].forEach(([id, perm]) => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = hasPerm(perm) ? '' : 'none';
+  });
+  // 系统内操作按钮可见性
+  document.getElementById('addTypeBtn').style.display = hasPerm('type:create') ? '' : 'none';
+  document.getElementById('addSiteBtn').style.display = hasPerm('site:create') ? '' : 'none';
+  document.getElementById('addUserBtn').style.display = hasPerm('user:create') ? '' : 'none';
+  await loadTypes(); await loadPlatforms(); loadActivities(); loadStatus(); loadSchedule(); loadAiConfig();
+}
+checkAuth();
+</script>
+
+<!-- Bot Token Modal -->
+<div id="botTokenModal" style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.7);align-items:center;justify-content:center" onclick="if(event.target===this)this.style.display='none'">
+  <div style="background:#14141e;border:1px solid #333;border-radius:12px;padding:24px;width:480px;max-width:90vw">
+    <h3 style="margin:0 0 6px;font-size:16px">配置 Bot Token</h3>
+    <div style="font-size:12px;color:#888;margin-bottom:14px">站点: <strong id="btKeyDisplay" style="color:#fbbf24"></strong></div>
+    <input id="btKey" type="hidden">
+    <div class="field">
+      <label>Telegram Bot Token</label>
+      <input id="btToken" type="password" placeholder="留空则使用默认机器人">
+    </div>
+    <div style="font-size:11px;color:#555;margin-top:8px">💡 填写该站点专属的 Bot Token，推送时将使用此机器人发送消息。留空并保存将清除绑定，恢复使用默认机器人。</div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
+      <button class="btn btn-outline btn-sm" onclick="document.getElementById('botTokenModal').style.display='none'">取消</button>
+      <button class="btn btn-success btn-sm" onclick="saveBotToken()">保存</button>
+    </div>
+  </div>
+</div>
+</div>
+</body>
+</html>
+
+
+
+
+
+
+
